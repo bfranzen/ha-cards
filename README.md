@@ -25,7 +25,8 @@ A native-themed graphic equalizer and DSP control card built for multi-zone ampl
 - **Visual GUI Editor:** Full card picker and configuration editor in Home Assistant.
 
 > **Note for Triad AMS users:** In `homeassistant-triad-ams`, 5-band EQ, Output Mode, Hardware Max Volume, Input Gains, and Reset EQ are disabled by default to keep auto-generated dashboards tidy. Enable the ones you want under **Settings → Devices & Services → Triad AMS** and they will appear in the card automatically.
-
+> 
+<img width="389" height="920" alt="image" src="https://github.com/user-attachments/assets/fb487971-7279-44c1-81e6-6dda52d7a5e2" />
 ---
 
 ## Installation
