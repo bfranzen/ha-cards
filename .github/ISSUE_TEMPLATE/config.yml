@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions & General Discussion
+    url: https://github.com/bfranzen/ha-cards/discussions
+    about: Ask usage questions, share dashboard configs, or discuss card ideas.

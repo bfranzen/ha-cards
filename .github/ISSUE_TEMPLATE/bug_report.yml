@@ -1,0 +1,38 @@
+name: Bug Report
+description: Report a bug or rendering issue in one of the cards
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: card
+    attributes:
+      label: Card
+      options:
+        - custom:audio-eq-card
+        - Other / Bundle
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: HA Cards version, Home Assistant version, and browser/app (e.g., Chrome, iOS Companion App)
+      placeholder: "ha-cards v0.1.0, HA 2026.10.0, Chrome 131"
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Clear description of the bug and what you expected to happen.
+    validations:
+      required: true
+  - type: textarea
+    id: config
+    attributes:
+      label: Card YAML configuration
+      render: yaml
+  - type: textarea
+    id: logs
+    attributes:
+      label: Browser console logs or screenshots
+      description: Open DevTools → Console and paste any relevant errors (or drag-and-drop screenshots).

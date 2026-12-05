@@ -1,0 +1,17 @@
+name: Feature / New Card Request
+description: Suggest an improvement to an existing card or propose a new card
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What would you like to see?
+      description: Describe the feature, integration, or card idea and how you would use it in Home Assistant.
+    validations:
+      required: true
+  - type: textarea
+    id: entities
+    attributes:
+      label: Relevant entities / attributes (optional)
+      description: If this relates to a specific integration (e.g. Triad AMS, Sonos, WiiM), paste sample entity IDs and attributes from Developer Tools → States.
+      render: yaml

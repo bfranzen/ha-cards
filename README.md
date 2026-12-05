@@ -1,6 +1,14 @@
 # HA Cards
 
+[![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://github.com/hacs/integration)
+[![GitHub Release](https://img.shields.io/github/v/release/bfranzen/ha-cards)](https://github.com/bfranzen/ha-cards/releases)
+[![CI](https://github.com/bfranzen/ha-cards/actions/workflows/ci.yml/badge.svg)](https://github.com/bfranzen/ha-cards/actions/workflows/ci.yml)
+[![HACS Validation](https://github.com/bfranzen/ha-cards/actions/workflows/hacs.yml/badge.svg)](https://github.com/bfranzen/ha-cards/actions/workflows/hacs.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 Custom Home Assistant Lovelace cards packaged in a single HACS-compatible bundle.
+
+[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=bfranzen&repository=ha-cards&category=plugin)
 
 ## Cards Included
 
