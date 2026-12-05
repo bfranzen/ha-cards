@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HA Cards — Audio EQ Card Demo</title>
+    <style>
+      :root {
+        --primary-background-color: #fafafa;
+        --ha-card-background: #ffffff;
+        --card-background-color: #ffffff;
+        --secondary-background-color: rgba(0, 0, 0, 0.045);
+        --primary-text-color: #212121;
+        --secondary-text-color: #666666;
+        --divider-color: rgba(0, 0, 0, 0.14);
+        --primary-color: #03a9f4;
+        --text-primary-color: #ffffff;
+        --warning-color: #ff9800;
+        --error-color: #db4437;
+        --success-color: #4caf50;
+        --ha-card-border-radius: 12px;
+      }
+
+      body.dark {
+        --primary-background-color: #111111;
+        --ha-card-background: #1c1c1c;
+        --card-background-color: #1c1c1c;
+        --secondary-background-color: rgba(255, 255, 255, 0.06);
+        --primary-text-color: #e1e1e1;
+        --secondary-text-color: #9b9b9b;
+        --divider-color: rgba(255, 255, 255, 0.14);
+        --primary-color: #29b6f6;
+      }
+
+      body {
+        margin: 0;
+        padding: 24px;
+        background: var(--primary-background-color);
+        color: var(--primary-text-color);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      }
+
+      .toolbar {
+        max-width: 960px;
+        margin: 0 auto 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .grid {
+        max-width: 960px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+        gap: 20px;
+        align-items: start;
+      }
+
+      button.theme-btn {
+        padding: 8px 14px;
+        border-radius: 999px;
+        border: 1px solid var(--divider-color);
+        background: var(--ha-card-background);
+        color: var(--primary-text-color);
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body class="dark">
+    <div class="toolbar">
+      <strong>HA Cards — Interactive Demo</strong>
+      <button class="theme-btn" id="toggleTheme">Toggle Light / Dark</button>
+    </div>
+    <div class="grid">
+      <div id="card-slot" style="border: 1px solid var(--divider-color); border-radius: 12px; overflow: hidden;"></div>
+      <div id="editor-slot" style="background: var(--ha-card-background); border: 1px solid var(--divider-color); padding: 16px; border-radius: 12px;"></div>
+    </div>
+
+    <script type="module">
+      import "/src/index.ts";
+
+      const states = {
+        "media_player.triad_ams_living_room": {
+          entity_id: "media_player.triad_ams_living_room",
+          state: "playing",
+          attributes: { friendly_name: "Triad AMS Living Room", output_channel: 1, input_channel: 2, source: "Apple TV" },
+        },
+        "media_player.triad_ams_kitchen": {
+          entity_id: "media_player.triad_ams_kitchen",
+          state: "playing",
+          attributes: { friendly_name: "Triad AMS Kitchen", output_channel: 2, input_channel: 1, source: "Sonos Port" },
+        },
+        "media_player.triad_ams_patio": {
+          entity_id: "media_player.triad_ams_patio",
+          state: "off",
+          attributes: { friendly_name: "Triad AMS Patio", output_channel: 3, input_channel: 1 },
+        },
+      };
+
+      const entities = {
+        "media_player.triad_ams_living_room": { entity_id: "media_player.triad_ams_living_room", device_id: "triad_1", platform: "triad_ams" },
+        "media_player.triad_ams_kitchen": { entity_id: "media_player.triad_ams_kitchen", device_id: "triad_1", platform: "triad_ams" },
+        "media_player.triad_ams_patio": { entity_id: "media_player.triad_ams_patio", device_id: "triad_1", platform: "triad_ams" },
+      };
+
+      function addZoneDsp(ch, slug, name, eqVals, bass, treble, bal, loud, mode, maxVol) {
+        const freqs = ["63 Hz", "250 Hz", "1 kHz", "4 kHz", "16 kHz"];
+        freqs.forEach((f, i) => {
+          const eid = `number.triad_ams_${slug}_eq_${i + 1}`;
+          states[eid] = {
+            entity_id: eid,
+            state: String(eqVals[i]),
+            attributes: { friendly_name: `Triad AMS ${name} EQ ${i + 1} · ${f}`, output_channel: ch, min: -12, max: 12, step: 0.5, unit_of_measurement: "dB" },
+          };
+          entities[eid] = { entity_id: eid, device_id: "triad_1", platform: "triad_ams", translation_key: "eq_band" };
+        });
+        for (const [k, label, v] of [["bass", "Bass", bass], ["treble", "Treble", treble], ["balance", "Balance", bal]]) {
+          const eid = `number.triad_ams_${slug}_${k}`;
+          states[eid] = {
+            entity_id: eid,
+            state: String(v),
+            attributes: { friendly_name: `Triad AMS ${name} ${label}`, output_channel: ch, min: -12, max: 12, step: 0.5, unit_of_measurement: "dB" },
+          };
+          entities[eid] = { entity_id: eid, device_id: "triad_1", platform: "triad_ams", translation_key: k };
+        }
+        states[`switch.triad_ams_${slug}_loudness`] = { entity_id: `switch.triad_ams_${slug}_loudness`, state: loud ? "on" : "off", attributes: { friendly_name: `Triad AMS ${name} Loudness`, output_channel: ch } };
+        entities[`switch.triad_ams_${slug}_loudness`] = { entity_id: `switch.triad_ams_${slug}_loudness`, device_id: "triad_1", platform: "triad_ams", translation_key: "loudness" };
+        states[`select.triad_ams_${slug}_output_mode`] = { entity_id: `select.triad_ams_${slug}_output_mode`, state: mode, attributes: { friendly_name: `Triad AMS ${name} Output Mode`, output_channel: ch, options: ["stereo", "mono"] } };
+        entities[`select.triad_ams_${slug}_output_mode`] = { entity_id: `select.triad_ams_${slug}_output_mode`, device_id: "triad_1", platform: "triad_ams", translation_key: "output_mode" };
+        states[`number.triad_ams_${slug}_max_volume`] = { entity_id: `number.triad_ams_${slug}_max_volume`, state: String(maxVol), attributes: { friendly_name: `Triad AMS ${name} Hardware Max Volume`, output_channel: ch, min: 1, max: 100, step: 1, unit_of_measurement: "%" } };
+        entities[`number.triad_ams_${slug}_max_volume`] = { entity_id: `number.triad_ams_${slug}_max_volume`, device_id: "triad_1", platform: "triad_ams", translation_key: "max_volume" };
+        states[`button.triad_ams_${slug}_reset_eq`] = { entity_id: `button.triad_ams_${slug}_reset_eq`, state: "unknown", attributes: { friendly_name: `Triad AMS ${name} Reset EQ`, output_channel: ch } };
+        entities[`button.triad_ams_${slug}_reset_eq`] = { entity_id: `button.triad_ams_${slug}_reset_eq`, device_id: "triad_1", platform: "triad_ams", translation_key: "reset_eq" };
+      }
+
+      addZoneDsp(1, "living_room", "Living Room", [3.5, 1.5, -1.5, 2.0, 4.0], 2.0, 1.5, 0, true, "stereo", 90);
+      addZoneDsp(2, "kitchen", "Kitchen", [-2.0, 0, 1.5, 2.5, 1.0], -1.0, 2.0, -2.5, false, "mono", 75);
+      addZoneDsp(3, "patio", "Patio", [4.5, 2.0, 0, -1.0, 1.5], 3.0, 0, 0, true, "stereo", 80);
+
+      for (const [ch, slug, label, val] of [[1, "sonos_port", "Sonos Port Input", -1.5], [2, "apple_tv", "Apple TV Input", 1.0]]) {
+        const eid = `number.triad_ams_${slug}_gain`;
+        states[eid] = { entity_id: eid, state: String(val), attributes: { friendly_name: `Triad AMS ${label} Gain`, input_channel: ch, min: -12, max: 12, step: 0.5, unit_of_measurement: "dB" } };
+        entities[eid] = { entity_id: eid, device_id: "triad_1", platform: "triad_ams", translation_key: "input_gain" };
+      }
+
+      const card = document.createElement("audio-eq-card");
+      const editor = document.createElement("audio-eq-card-editor");
+      let config = { type: "custom:audio-eq-card", entity: "media_player.triad_ams_living_room", show_zone_selector: true };
+
+      function buildHass() {
+        return {
+          states: { ...states },
+          entities,
+          devices: { triad_1: { id: "triad_1", name: "Triad AMS", manufacturer: "Triad", model: "AMS-8" } },
+          callService(domain, service, data) {
+            const eid = data.entity_id;
+            if (domain === "number" && service === "set_value" && states[eid]) {
+              states[eid] = { ...states[eid], state: String(data.value) };
+            } else if (domain === "switch" && states[eid]) {
+              states[eid] = { ...states[eid], state: service === "turn_on" ? "on" : "off" };
+            } else if (domain === "select" && service === "select_option" && states[eid]) {
+              states[eid] = { ...states[eid], state: String(data.option) };
+            } else if (domain === "button" && service === "press" && states[eid]) {
+              const ch = states[eid].attributes.output_channel;
+              for (const [k, st] of Object.entries(states)) {
+                if (k.startsWith("number.") && st.attributes.output_channel === ch && !k.includes("max_volume")) {
+                  states[k] = { ...st, state: "0" };
+                }
+              }
+            }
+            const nextHass = buildHass();
+            card.hass = nextHass;
+            editor.hass = nextHass;
+          },
+        };
+      }
+
+      const initialHass = buildHass();
+      card.setConfig(config);
+      card.hass = initialHass;
+      editor.setConfig(config);
+      editor.hass = initialHass;
+      editor.addEventListener("config-changed", (ev) => {
+        config = ev.detail.config;
+        card.setConfig(config);
+      });
+
+      document.getElementById("card-slot").appendChild(card);
+      document.getElementById("editor-slot").appendChild(editor);
+      document.getElementById("toggleTheme").addEventListener("click", () => {
+        document.body.classList.toggle("dark");
+      });
+    </script>
+  </body>
+</html>
